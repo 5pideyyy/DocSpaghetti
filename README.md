@@ -1,16 +1,28 @@
-# React + Vite
+# DocSpaghetti
+An AI-powered DevSecOps static analysis tool that instantly maps legacy code architecture and audits business logic. 
+# 🍝 DocSpaghetti
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Live Demo:** https://docspaghetti.netlify.app/
 
-Currently, two official plugins are available:
+## 🫥 Project Introduction
+DocSpaghetti is an AI-powered static analysis and architectural mapping tool built for the [Insert Hackathon Name] hackathon. 
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Legacy code comprehension is the single most expensive bottleneck in software engineering. DocSpaghetti solves this by allowing developers to drag and drop complex, undocumented files and instantly receive a structured blueprint of the system's data flow, alongside a rigorous DevSecOps audit.
 
-## React Compiler
+## 📝 Core Features
+*   **Instant Architectural Mapping:** Converts raw code into cross-file system blueprints.
+*   **Business Logic Auditing:** Detects logical flaws (e.g., negative value exploits, hardcoded secrets) rather than just syntax errors.
+*   **Strict JSON Pipeline:** Built on a deterministic data pipeline enforcing a strict JSON schema via the Gemini API to prevent React DOM crashes.
+*   **Markdown Export:** One-click export to `.md` for instant GitHub/Notion documentation integration.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## ⛏️ Tech Stack
+*   **Frontend UI:** React.js, Tailwind CSS, Lucide Icons
+*   **Intelligence Engine:** Google Gemini 2.5 Flash API (Strict JSON mode)
+*   **Deployment:** Netlify (Serverless)
 
-## Expanding the ESLint configuration
+## 🧑‍💻 Getting Started (Local Setup)
+If you want to run the data pipeline locally:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Clone the repository:
+```bash
+   git clone [https://github.com/YOUR_USERNAME/DocSpaghetti.git](https://github.com/YOUR_USERNAME/DocSpaghetti.git)

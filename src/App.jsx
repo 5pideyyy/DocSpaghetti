@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { Folder, FileCode, Play, Terminal, ShieldAlert, BookOpen, MessageSquare, Code, UploadCloud, Trash2, Copy, Check, Layers } from 'lucide-react';
+import { Folder, FileCode, Play, Terminal, ShieldAlert, BookOpen, MessageSquare, Code, UploadCloud, Trash2, Copy, Check, Layers, Send } from 'lucide-react';
 
 export default function App() {
   const [files, setFiles] = useState([
@@ -17,11 +17,11 @@ export default function App() {
   const [selectedFileName, setSelectedFileName] = useState('server.js');
   const [activeTab, setActiveTab] = useState('architecture');
   const [isLoading, setIsLoading] = useState(false);
-  const [hasCooked, setHasCooked] = useState(false); // NEW: Tracks if we have active AI data
+  const [hasCooked, setHasCooked] = useState(false); 
   
   const [chatInput, setChatInput] = useState('');
   const [chatMessages, setChatMessages] = useState([]);
-  const [copiedIndex, setCopiedIndex] = useState(null); // NEW: Tracks copied chat messages
+  const [copiedIndex, setCopiedIndex] = useState(null); 
   const [isDragging, setIsDragging] = useState(false);
   
   const [analysis, setAnalysis] = useState({
@@ -35,9 +35,7 @@ export default function App() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages]);
 
-  // --- ADD THIS HERE ---
   const [bugFilter, setBugFilter] = useState('All');
-  // ---------------------
 
   const currentFile = files.find(f => f.name === selectedFileName) || files[0];
 
@@ -194,9 +192,9 @@ ${analysis.onboarding}
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col">
-      <header className="border-b border-slate-800 bg-slate-900/50 px-6 py-4 flex items-center justify-between backdrop-blur-md">
-        <div className="flex items-center space-x-3">
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col overflow-x-hidden">
+      <header className="border-b border-slate-800 bg-slate-900/80 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between backdrop-blur-md sticky top-0 z-50">
+        <div className="flex items-center space-x-3 mb-4 sm:mb-0">
           <div className="bg-amber-500 p-2 rounded-lg shadow-lg shadow-amber-500/20">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6 text-amber-950">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" strokeLinecap="round" strokeLinejoin="round"/>
@@ -206,14 +204,16 @@ ${analysis.onboarding}
             </svg>
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-white">DocSpaghetti</h1>
+            <h1 className="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 tracking-tight pb-1">
+              🍝 DocSpaghetti
+            </h1>
             <p className="text-xs text-slate-400">Untangling messy codebases with AI</p>
           </div>
         </div>
         <div className="flex items-center space-x-3">
           <button 
             onClick={exportToMarkdown}
-            className={`flex items-center space-x-2 border font-medium px-4 py-2 rounded-lg transition-all ${hasCooked ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700' : 'bg-slate-900 text-slate-600 border-slate-800 cursor-not-allowed'}`}
+            className={`flex items-center space-x-2 border font-medium px-4 py-2.5 rounded-lg transition-all duration-300 ${hasCooked ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600 hover:shadow-lg' : 'bg-slate-900 text-slate-600 border-slate-800 cursor-not-allowed'}`}
           >
             <BookOpen className="w-4 h-4" />
             <span>Export .md</span>
@@ -221,28 +221,33 @@ ${analysis.onboarding}
           <button 
             onClick={triggerCodebaseAnalysis}
             disabled={isLoading || files.length === 0}
-            className="flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 text-white font-medium px-4 py-2 rounded-lg transition-all shadow-lg shadow-indigo-600/20"
+            className="relative overflow-hidden group flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:cursor-not-allowed text-white font-bold px-6 py-2.5 rounded-lg transition-all duration-300 ease-out hover:shadow-[0_0_20px_rgba(99,102,241,0.5)] hover:-translate-y-0.5 active:translate-y-0"
           >
-            <Play className="w-4 h-4 fill-current" />
-            <span>{isLoading ? "Serving Al Dente Layout..." : "Cook Codebase"}</span>
+            <div className="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            <Play className="w-4 h-4 fill-current z-10" />
+            <span className="z-10">{isLoading ? "Serving Al Dente Layout..." : "Cook Codebase"}</span>
           </button>
         </div>
       </header>
 
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         {/* LEFT WORKBENCH */}
-        <div className="lg:col-span-6 border-r border-slate-800 flex flex-col bg-slate-900/20">
+        <div className="lg:w-1/2 border-r border-slate-800 flex flex-col bg-slate-900/20 max-h-full">
           <div 
-            onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
-            className={`p-4 border-b border-dashed transition-all flex flex-col items-center justify-center text-center cursor-pointer ${isDragging ? 'bg-indigo-600/10 border-indigo-500 text-indigo-400' : 'border-slate-800 hover:bg-slate-900/40 text-slate-400'}`}
+            onDragOver={handleDragOver} 
+            onDragLeave={handleDragLeave} 
+            onDrop={handleDrop}
+            className={`group m-4 p-6 border-2 border-dashed rounded-xl transition-all duration-300 ease-in-out flex flex-col items-center justify-center text-center cursor-pointer ${isDragging ? 'bg-indigo-600/20 border-indigo-400 text-indigo-300 scale-[1.02]' : 'border-slate-700 hover:border-indigo-500 hover:bg-slate-800/80 hover:shadow-lg hover:shadow-indigo-500/10 text-slate-400'}`}
             onClick={() => document.getElementById('file-picker').click()}
           >
-            <UploadCloud className={`w-8 h-8 mb-1.5 ${isDragging ? 'text-indigo-400 animate-bounce' : 'text-slate-500'}`} />
-            <p className="text-xs font-medium text-slate-200">Drag & Drop code files here, or <span className="text-indigo-400 underline">browse</span></p>
+            <UploadCloud className={`w-10 h-10 mb-2 transition-all duration-300 ${isDragging ? 'text-indigo-400 animate-bounce' : 'text-slate-500 group-hover:text-indigo-400 group-hover:scale-110'}`} />
+            <p className="text-sm font-medium text-slate-200 transition-colors group-hover:text-white">
+              Drag & Drop code files here, or <span className="text-indigo-400 underline decoration-indigo-400/30 group-hover:decoration-indigo-400">browse</span>
+            </p>
             <input id="file-picker" type="file" multiple className="hidden" onChange={handleFileSelect} />
           </div>
 
-          <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-slate-900/40">
+          <div className="flex items-center justify-between px-4 py-2 border-y border-slate-800 bg-slate-900/60">
             <div className="flex items-center space-x-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <Folder className="w-3.5 h-3.5 text-amber-500" />
               <span>Active Source Files ({files.length})</span>
@@ -271,7 +276,7 @@ ${analysis.onboarding}
                 </div>
               ))}
             </div>
-            <div className="col-span-3 flex flex-col bg-slate-950/60">
+            <div className="col-span-3 flex flex-col bg-slate-950/60 h-full">
               <div className="px-4 py-1.5 bg-slate-900/60 text-[11px] text-slate-400 border-b border-slate-800/60 font-mono flex items-center justify-between">
                 <span>{files.length > 0 ? selectedFileName : "No File Selected"}</span>
                 {files.length > 0 && (
@@ -297,19 +302,22 @@ ${analysis.onboarding}
         </div>
 
         {/* RIGHT INTELLIGENCE SUITE */}
-        <div className="lg:col-span-6 flex flex-col bg-slate-950">
+        <div className="lg:w-1/2 flex flex-col bg-slate-950">
           <div className="flex border-b border-slate-800 bg-slate-900/30">
             {[ { id: 'architecture', label: 'Al Dente Blueprint', icon: Terminal }, { id: 'audit', label: 'Security Inspector', icon: ShieldAlert }, { id: 'chat', label: 'Ask the Chef', icon: MessageSquare } ].map(tab => (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 flex items-center justify-center space-x-2 py-3 text-xs font-medium border-b-2 transition-all ${activeTab === tab.id ? 'border-amber-500 text-amber-400 bg-amber-500/5' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900/40'}`}
+                className={`flex-1 relative overflow-hidden group flex items-center justify-center space-x-2 py-3.5 text-xs font-semibold transition-all duration-300 ease-out ${activeTab === tab.id ? 'text-indigo-400 bg-indigo-600/10' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'}`}
               >
-                <tab.icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
+                {activeTab === tab.id && (
+                  <div className="absolute bottom-0 left-0 w-full h-0.5 bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.8)]" />
+                )}
+                <tab.icon className={`w-4 h-4 transition-transform duration-300 ${activeTab === tab.id ? 'scale-110' : 'group-hover:scale-110'}`} />
+                <span className="tracking-wide uppercase">{tab.label}</span>
               </button>
             ))}
           </div>
 
-          <div className="flex-1 p-6 overflow-y-auto max-h-[650px]">
+          <div className="flex-1 p-6 overflow-y-auto">
             
             {/* Tab 1: Architecture */}
             {activeTab === 'architecture' && (
@@ -320,7 +328,7 @@ ${analysis.onboarding}
                 </div>
               ) : (
                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
-                  <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-xl">
+                  <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-xl transition-all hover:border-slate-700">
                     <h3 className="text-amber-400 font-semibold mb-2 flex items-center space-x-2 text-sm"><BookOpen className="w-4 h-4" /><span>System Structural Overview</span></h3>
                     <p className="text-xs text-slate-300 leading-relaxed">{analysis.architecture.summary}</p>
                   </div>
@@ -328,15 +336,15 @@ ${analysis.onboarding}
                     <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-3">Identified Architectural Modules</h4>
                     <div className="flex flex-wrap gap-2">
                       {analysis.architecture.modules.map((mod, i) => (
-                        <span key={i} className="px-2.5 py-1 bg-slate-900 border border-slate-800 text-slate-300 text-[11px] font-mono rounded-full flex items-center space-x-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>{mod}</span>
+                        <span key={i} className="px-3 py-1.5 bg-slate-900 border border-slate-700 text-slate-300 text-[11px] font-mono rounded-full flex items-center space-x-1.5 shadow-sm transition-all hover:border-indigo-500/50 hover:bg-slate-800">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shadow-[0_0_5px_rgba(245,158,11,0.5)]"></span><span>{mod}</span>
                         </span>
                       ))}
                     </div>
                   </div>
                   <div className="border-t border-slate-800 pt-4">
                     <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-3">Data Flow Map Sequence</h4>
-                    <pre className="p-4 bg-slate-900/40 border border-slate-800/60 rounded-xl font-sans text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">{analysis.architecture.dataFlow}</pre>
+                    <pre className="p-4 bg-slate-900/40 border border-slate-800/60 rounded-xl font-sans text-xs text-slate-300 whitespace-pre-wrap leading-relaxed shadow-inner">{analysis.architecture.dataFlow}</pre>
                   </div>
                 </div>
               )
@@ -357,7 +365,7 @@ ${analysis.onboarding}
                     <div className="flex space-x-2 mb-4">
                       {['All', 'High', 'Medium', 'Low'].map(level => (
                         <button key={level} onClick={() => setBugFilter(level)}
-                          className={`px-3 py-1 text-[10px] uppercase font-bold rounded-full border transition-all ${bugFilter === level ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'}`}
+                          className={`px-4 py-1.5 text-[10px] uppercase font-bold rounded-full border transition-all duration-300 ${bugFilter === level ? 'bg-indigo-600 border-indigo-500 text-white shadow-[0_0_10px_rgba(79,70,229,0.3)]' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
                         >
                           {level}
                         </button>
@@ -368,19 +376,28 @@ ${analysis.onboarding}
                   {/* BUGS LIST WITH FILTER APPLIED */}
                   {analysis.bugs.length > 0 ? (
                     analysis.bugs.filter(b => bugFilter === 'All' || b.severity === bugFilter).map((bug, idx) => (
-                      <div key={idx} className="border border-slate-800 bg-slate-900/30 rounded-xl overflow-hidden">
-                        <div className="px-4 py-2 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between text-[11px] font-mono">
-                          <span className="text-slate-300 font-bold">{bug.fileName}</span>
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${bug.severity === 'High' ? 'bg-rose-500/20 text-rose-400' : bug.severity === 'Medium' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}`}>{bug.severity} Risk</span>
+                      <div key={idx} className="group border border-slate-800 bg-slate-900/30 rounded-xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-black/50 hover:border-slate-700">
+                        <div className="px-4 py-3 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between text-[11px] font-mono transition-colors group-hover:bg-slate-800/80">
+                          <span className="text-slate-300 font-bold flex items-center space-x-2">
+                            <FileCode className="w-4 h-4 text-slate-500 group-hover:text-indigo-400 transition-colors" />
+                            <span>{bug.fileName}</span>
+                          </span>
+                          <span className={`px-2.5 py-1 rounded shadow-sm text-[10px] font-bold tracking-wider uppercase ${
+                            bug.severity === 'High' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20 group-hover:bg-rose-500/20' : 
+                            bug.severity === 'Medium' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20 group-hover:bg-amber-500/20' : 
+                            'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 group-hover:bg-emerald-500/20'
+                          }`}>
+                            {bug.severity} Risk
+                          </span>
                         </div>
                         <div className="p-4 space-y-3">
-                          <p className="text-xs text-slate-300 font-medium">{bug.issue}</p>
+                          <p className="text-xs text-slate-300 font-medium leading-relaxed">{bug.issue}</p>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-[11px]">
-                            <div className="p-3 bg-rose-950/20 border border-rose-900/30 rounded-lg">
+                            <div className="p-3 bg-rose-950/20 border border-rose-900/30 rounded-lg group-hover:border-rose-900/50 transition-colors">
                               <span className="block text-rose-400 font-bold mb-1">// Production Flaw:</span>
                               <code className="text-rose-300/80 block whitespace-pre-wrap">{bug.snippet}</code>
                             </div>
-                            <div className="p-3 bg-emerald-950/20 border border-emerald-900/30 rounded-lg">
+                            <div className="p-3 bg-emerald-950/20 border border-emerald-900/30 rounded-lg group-hover:border-emerald-900/50 transition-colors">
                               <span className="block text-emerald-400 font-bold mb-1">// DocSpaghetti Resolution:</span>
                               <code className="text-emerald-300 block whitespace-pre-wrap">{bug.fix}</code>
                             </div>
@@ -403,11 +420,11 @@ ${analysis.onboarding}
                   <p className="text-sm font-medium">The Chef is out of the kitchen. Cook codebase first.</p>
                 </div>
               ) : (
-                <div className="flex flex-col h-[500px] animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <div className="flex flex-col h-full min-h-[400px] animate-in fade-in slide-in-from-bottom-2 duration-500">
                   <div className="flex-1 space-y-4 overflow-y-auto mb-4 p-2 font-sans text-xs">
                     {chatMessages.map((msg, i) => (
                       <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-                        <div className={`relative group max-w-[85%] p-3.5 rounded-xl leading-relaxed whitespace-pre-wrap ${msg.role === 'user' ? 'bg-amber-500 text-amber-950 font-semibold' : 'bg-slate-900 border border-slate-800 text-slate-300'}`}>
+                        <div className={`relative group max-w-[85%] p-3.5 rounded-xl leading-relaxed whitespace-pre-wrap shadow-sm transition-all hover:shadow-md ${msg.role === 'user' ? 'bg-amber-500 text-amber-950 font-bold' : 'bg-slate-900 border border-slate-700 text-slate-300'}`}>
                           {msg.text}
                           {/* UX Feature 3: Copy Icon */}
                           {msg.role === 'model' && (
@@ -420,10 +437,25 @@ ${analysis.onboarding}
                     ))}
                     <div ref={chatEndRef} />
                   </div>
-                  <div className="flex items-center space-x-2 border border-slate-800 bg-slate-900/40 rounded-xl p-2 focus-within:border-indigo-500/50 transition-colors">
-                    {/* UX Feature 4: autoFocus input */}
-                    <input autoFocus type="text" value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()} placeholder="Ask where specific functions are defined..." className="flex-1 bg-transparent px-3 py-2 text-xs text-white focus:outline-none" />
-                    <button onClick={handleSendMessage} className="bg-amber-500 hover:bg-amber-600 text-amber-950 text-xs font-bold px-4 py-2 rounded-lg transition-all">Query</button>
+                  
+                  {/* Premium Chat Input */}
+                  <div className="mt-4 relative group">
+                    <input
+                      type="text"
+                      autoFocus
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      placeholder="Ask the chef about the architecture..."
+                      className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 pl-4 pr-12 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-300"
+                      onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+                    />
+                    <button 
+                      onClick={handleSendMessage}
+                      disabled={!chatInput.trim() || files.length === 0}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed"
+                    >
+                      <Send className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
               )
